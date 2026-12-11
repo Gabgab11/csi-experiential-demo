@@ -8,9 +8,10 @@
   if (type === 'back_forward' || (type !== 'reload' && internal)) return;
   /* always start a gated load at the top of the page */
   try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
+  var opened = false;
   var toTop = function () { if (!location.hash) window.scrollTo(0, 0); };
   toTop();
-  addEventListener('load', toTop);
+  addEventListener('load', function () { if (!opened) toTop(); });
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var f = document.createElement('link');
   f.rel = 'stylesheet';
@@ -25,7 +26,7 @@
     '<button class="g-skip" type="button">Skip intro \u2192</button><div class="g-prog"></div>';
   document.body.insertBefore(g, document.body.firstChild);
   document.documentElement.classList.add('gate-on');
-  var t = 0, opened = false;
+  var t = 0;
   function open() {
     if (opened) return; opened = true; clearTimeout(t);
     toTop();
