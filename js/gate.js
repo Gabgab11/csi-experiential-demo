@@ -1,7 +1,16 @@
 /* CSI welcome gate: the logo builds itself, then a spotlight opens onto the page. Once per visit. */
 (function () {
-  var KEY = 'csi-gate-seen';
-  try { if (sessionStorage.getItem(KEY)) return; } catch (e) {}
+  /* play on a fresh visit or a reload; skip when moving between pages of the site or going back */
+  var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+  var type = nav.type || (performance.navigation && performance.navigation.type === 1 ? 'reload' : 'navigate');
+  var internal = false;
+  try { internal = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) {}
+  if (type === 'back_forward' || (type !== 'reload' && internal)) return;
+  /* always start a gated load at the top of the page */
+  try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
+  var toTop = function () { if (!location.hash) window.scrollTo(0, 0); };
+  toTop();
+  addEventListener('load', toTop);
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var f = document.createElement('link');
   f.rel = 'stylesheet';
@@ -19,7 +28,7 @@
   var t = 0, opened = false;
   function open() {
     if (opened) return; opened = true; clearTimeout(t);
-    try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
+    toTop();
     g.classList.add('open');
     document.documentElement.classList.remove('gate-on');
     window.dispatchEvent(new Event('csi:gate-open'));
