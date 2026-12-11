@@ -506,7 +506,7 @@ function brandPill(ctx, name, xr, yc, size, ink, card) {
 }
 function drawCard(cv, c, im) {
   const ctx = cv.getContext('2d'), W = 1024, H = 640, m = 30;
-  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = c.color; ctx.fillRect(0, 0, W, H);
+  ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); ctx.fillStyle = c.color; ctx.fillRect(0, 0, W, H);
   const lines = c.head.split('/').map(s => s.trim());
   ctx.textBaseline = 'alphabetic';
   if (c.lay === 'band') {
@@ -539,7 +539,7 @@ function drawCard(cv, c, im) {
 /* ---------- WebGL ---------- */
 let renderer = null;
 try {
-  renderer = new THREE.WebGLRenderer({ antialias: !MOBILE, alpha: false, powerPreference: 'high-performance' });
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
   if (!renderer.getContext()) throw 0;
 } catch (e) { renderer = null; }
 
@@ -551,7 +551,7 @@ if (!renderer) {
   addEventListener('scroll', () => setCurrent(Math.round(scrollP())), { passive: true });
 } else {
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
-  renderer.setPixelRatio(Math.min(devicePixelRatio, MOBILE ? 1.3 : 1.75));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   stage.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(50, 1, .05, 120);
@@ -597,9 +597,9 @@ if (!renderer) {
   col+=hover*.035;col=mix(col,stage,fog);gl_FragColor=vec4(col,cov*alpha);}`;
   const coreW = new THREE.Vector3();
   const cards = CARDS.map((c, j) => {
-    const geo = new THREE.PlaneGeometry(2.5, 1.5625, MOBILE ? 18 : 40, 1);
+    const geo = new THREE.PlaneGeometry(2.5, 1.5625, MOBILE ? 28 : 40, 1);
     const x0 = Float32Array.from({ length: geo.attributes.position.count }, (_, k) => geo.attributes.position.getX(k));
-    const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 640; drawCard(cv, c, null);
+    const cv = document.createElement('canvas'); cv.width = 1536; cv.height = 960; drawCard(cv, c, null);
     const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.NoColorSpace; tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); tex.minFilter = THREE.LinearMipmapLinearFilter;
     const col = new THREE.Color(c.color);
     const mat = new THREE.ShaderMaterial({
