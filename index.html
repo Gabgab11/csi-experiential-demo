@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/extras.css">
+<link rel="stylesheet" href="css/gate.css">
 <style>
 /* VOICE: a stage manager's showreel — loud light, calm words.
    IDEA: a production rig flying cards out of one spotlight.
@@ -33,6 +34,7 @@ a{color:inherit;text-decoration:none}
 </style>
 </head>
 <body>
+<script src="js/gate.js"></script>
 <main class="vx" id="vx" data-theme="dark">
 <div class="pin" id="pin">
 
@@ -551,7 +553,8 @@ if (!renderer) {
   addEventListener('scroll', () => setCurrent(Math.round(scrollP())), { passive: true });
 } else {
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  let PR = Math.min(devicePixelRatio, MOBILE ? 2.6 : 2);
+  renderer.setPixelRatio(PR);
   stage.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(50, 1, .05, 120);
@@ -632,6 +635,7 @@ if (!renderer) {
   window.__applyTheme();
 
   /* state */
+  addEventListener('csi:gate-open', () => { if (!RM) disp = -5.5; gateHold = false; kick(); });
   let disp = RM ? 0 : -5.5, warp = 0, spin = 0, travel = 0, openAmt = 0, last = performance.now() / 1000, t0 = last;
   const ptr = new THREE.Vector2(), look = new THREE.Vector2(), ndc = new THREE.Vector2(-9, -9);
   const accent = new THREE.Vector3(1, .5, .8), accT = new THREE.Vector3();
@@ -693,11 +697,13 @@ if (!renderer) {
   }
 
   /* visibility pause */
-  let running = true, visible = true, raf = 0;
+  let gateHold = !!document.querySelector('.csi-gate');
+  let running = !gateHold, visible = true, raf = 0;
   new IntersectionObserver(es => { visible = es[0].isIntersecting; kick(); }).observe(vx);
   document.addEventListener('visibilitychange', kick);
-  function kick() { const should = visible && !document.hidden; if (should && !running) { running = true; last = performance.now() / 1000; raf = requestAnimationFrame(frame); } else if (!should) { running = false; cancelAnimationFrame(raf); } }
+  function kick() { const should = visible && !document.hidden && !gateHold; if (should && !running) { running = true; last = performance.now() / 1000; raf = requestAnimationFrame(frame); } else if (!should) { running = false; cancelAnimationFrame(raf); } }
 
+  let perfN = 0, perfT = 0, perfUp = 0;
   const tmpM = new THREE.Matrix4(), vR = new THREE.Vector3(), vU = new THREE.Vector3(), vN = new THREE.Vector3(), up0 = new THREE.Vector3(0, 1, 0);
   const tgtP = new THREE.Vector3(), tgtQ = new THREE.Quaternion(), eul = new THREE.Euler(), qa = new THREE.Quaternion(), rollQ = new THREE.Quaternion(), zAx = new THREE.Vector3(0, 0, 1), toCam = new THREE.Vector3(), tmpV = new THREE.Vector3();
   const SR0 = { left: 0, top: 0, width: 1, height: 1 };
@@ -779,11 +785,15 @@ if (!renderer) {
     bgU.uSpin.value = spin; bgU.uDisp.value = disp; bgU.uTravel.value = travel; bgU.uOpen.value = openAmt; bgU.uTime.value = now; bgU.uAccent.value.copy(accent);
 
     renderer.render(scene, camera);
+    perfN++; perfT += dt;
+    if (perfN >= 45) { const avg = perfT / perfN; perfN = 0; perfT = 0;
+      if (avg > .024 && PR > 1.5) { PR = Math.max(1.5, PR - .4); renderer.setPixelRatio(PR); resize(); }
+      else if (avg < .0175 && PR < Math.min(devicePixelRatio, MOBILE ? 2.6 : 2) - .01 && ++perfUp > 3) { perfUp = 0; PR = Math.min(PR + .2, Math.min(devicePixelRatio, MOBILE ? 2.6 : 2)); renderer.setPixelRatio(PR); resize(); } }
     const fp = Math.min(Math.max(disp / (N - 1), 0), 1);
     $('fill').style.transform = NARROW.matches ? `scaleX(${fp})` : `scaleY(${fp})`;
     setCurrent(Math.round(Math.min(Math.max(disp, 0), N - 1)));
   }
-  raf = requestAnimationFrame(frame);
+  if (running) raf = requestAnimationFrame(frame);
 }
 </script>
 </body>
