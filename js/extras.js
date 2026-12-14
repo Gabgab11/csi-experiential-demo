@@ -50,3 +50,16 @@
   }, { passive: true });
   tick();
 }
+
+/* Back button on inner pages: returns to where the visitor was */
+(function () {
+  var p = location.pathname, home = /(^|\/)(index\.html)?$/.test(p);
+  if (home) return;
+  var b = document.createElement('a'); b.className = 'bk'; b.href = 'index.html';
+  b.setAttribute('aria-label', 'Go back'); b.innerHTML = '<span>\u2190</span> Back';
+  b.addEventListener('click', function (e) {
+    var same = false; try { same = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (_) {}
+    if (same && history.length > 1) { e.preventDefault(); history.back(); }
+  });
+  document.body.appendChild(b);
+})();

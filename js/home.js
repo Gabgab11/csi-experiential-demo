@@ -66,12 +66,20 @@
   update();
 }
 
-  /* phones: swipe row with a progress line */
+  /* phones: swipe row with arrows and a progress line */
   const strip2 = document.getElementById('pstrip');
   if (strip2) { const strip = strip2;
-    const bar = document.createElement('div'); bar.className = 'sbar'; bar.innerHTML = '<i></i>';
-    strip.after(bar);
+    const nav2 = document.createElement('div'); nav2.className = 'snav';
+    nav2.innerHTML = '<button type="button" class="sar" aria-label="Previous">\u2039</button><div class="sbar"><i></i></div><button type="button" class="sar" aria-label="Next">\u203a</button>';
+    strip.after(nav2);
+    const [prev, next] = nav2.querySelectorAll('.sar'), bar = nav2.querySelector('.sbar');
+    const step = () => { const a = strip.querySelector('a'); return a ? a.getBoundingClientRect().width + 12 : 200; };
+    prev.onclick = () => strip.scrollBy({ left: -step(), behavior: 'smooth' });
+    next.onclick = () => strip.scrollBy({ left: step(), behavior: 'smooth' });
     let q = 0;
-    strip.addEventListener('scroll', () => { if (q) return; q = requestAnimationFrame(() => { q = 0;
-      const m = strip.scrollWidth - strip.clientWidth; bar.style.setProperty('--sb', m > 0 ? (strip.scrollLeft / m).toFixed(3) : 0); }); }, { passive: true });
+    const sync = () => { q = 0; const m = strip.scrollWidth - strip.clientWidth, x = strip.scrollLeft;
+      bar.style.setProperty('--sb', m > 0 ? (x / m).toFixed(3) : 0);
+      prev.disabled = x < 4; next.disabled = x > m - 4; };
+    strip.addEventListener('scroll', () => { if (!q) q = requestAnimationFrame(sync); }, { passive: true });
+    addEventListener('resize', sync); sync();
   }

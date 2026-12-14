@@ -9,8 +9,10 @@
   /* always start a gated load at the top of the page */
   try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
   var opened = false;
-  var toTop = function () { if (!location.hash) window.scrollTo(0, 0); };
+  var touched = false;
+  var toTop = function () { if (!location.hash && !touched) window.scrollTo(0, 0); };
   toTop();
+  addEventListener('pageshow', toTop);
   addEventListener('load', function () { if (!opened) toTop(); });
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var f = document.createElement('link');
@@ -27,12 +29,20 @@
   document.body.insertBefore(g, document.body.firstChild);
   document.documentElement.classList.add('gate-on');
   var t = 0;
+  function mark() { if (opened) touched = true; }
+  ['touchstart', 'wheel', 'keydown'].forEach(function (e) { addEventListener(e, mark, true); });
   function open() {
     if (opened) return; opened = true; clearTimeout(t);
     toTop();
     g.classList.add('open');
     document.documentElement.classList.remove('gate-on');
     window.dispatchEvent(new Event('csi:gate-open'));
+    /* iPhones restore the old position once the page unlocks; pin it to the top again, then let the browser remember positions normally (for Back) */
+    requestAnimationFrame(toTop); setTimeout(toTop, 80); setTimeout(toTop, 300);
+    setTimeout(function () {
+      ['touchstart', 'wheel', 'keydown'].forEach(function (e) { removeEventListener(e, mark, true); });
+      try { history.scrollRestoration = 'auto'; } catch (e) {}
+    }, 700);
     setTimeout(function () { g.remove(); }, 1100);
   }
   function play() { g.classList.add('play'); t = setTimeout(open, RM ? 900 : 4300); }
