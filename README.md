@@ -1,11 +1,9 @@
-# CSI Experiential — concept demo website
+# CSI Experiential website
 
-A multi-page concept demo for CSI Experiential (event production & experiential marketing).
+The official website of CSI Experiential, an event production and experiential marketing company.
 
-- `index.html`: home page with a 3D spiral of featured services (three.js), client logo strip, page tiles and footer
+- `index.html`: home page with the welcome intro, hero photos, services, client logos and footer
 - `services.html`, `booths.html`, `experiences.html`, `work.html`, `about.html`, `contact.html`
-- `css/`, `js/`, `img/`: shared styles, scripts and photos (from the CSI service brochure)
+- `img/w/`: responsive WebP sizes, so each screen loads the right size
 
-Plain static HTML, no build step. Host it on GitHub Pages from the `main` branch root.
-
-This is a demo, not the live site.
+Contact: +234 806 920 4058 · csieventsmedia@gmail.com · @csi_experience
