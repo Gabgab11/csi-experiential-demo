@@ -5,12 +5,13 @@
   /* hero photos slowly dissolve to the next: only the first loads up front;
      each next photo is fetched and decoded a few seconds before its turn */
   const SIZES = '(max-aspect-ratio: 1/1) 125svh, 100vw';
-  const mk = ([k, ws], first) => {
+  const mk = ([k, ws, pos], first) => {
     const im = new Image();
     im.sizes = SIZES; im.decoding = 'async'; im.alt = '';
     if (first) im.fetchPriority = 'high';
     im.srcset = ws.map(w => `img/w/${k}-${w}.webp ${w}w`).join(', ');
     im.src = `img/${k}.jpg`;
+    if (pos) im.style.objectPosition = pos;
     return im;
   };
   document.querySelectorAll('.fade').forEach(box => {
