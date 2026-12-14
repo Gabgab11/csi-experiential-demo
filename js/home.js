@@ -65,3 +65,13 @@
   addEventListener('resize', update);
   update();
 }
+
+  /* phones: swipe row with a progress line */
+  const strip2 = document.getElementById('pstrip');
+  if (strip2) { const strip = strip2;
+    const bar = document.createElement('div'); bar.className = 'sbar'; bar.innerHTML = '<i></i>';
+    strip.after(bar);
+    let q = 0;
+    strip.addEventListener('scroll', () => { if (q) return; q = requestAnimationFrame(() => { q = 0;
+      const m = strip.scrollWidth - strip.clientWidth; bar.style.setProperty('--sb', m > 0 ? (strip.scrollLeft / m).toFixed(3) : 0); }); }, { passive: true });
+  }
