@@ -14,6 +14,8 @@
 .ph img{width:100%;height:100%;object-fit:cover}
 .fade img{position:absolute;inset:0;opacity:0;transform:scale(1.14);filter:blur(6px);transition:opacity 2.2s ease,transform 9s ease-out,filter 2.2s ease}
 .fade img.on{opacity:1;transform:scale(1.02);filter:blur(0)}
+/* phones: no blur in the dissolve, cheaper for the graphics chip */
+@media (pointer:coarse),(max-width:760px){.fade img,.fade img.on{filter:none}.fade img{transition:opacity 1.8s ease,transform 8s ease-out}}
 
 /* hero */
 .hh{--hp:0;position:relative;min-height:100svh;display:grid;place-items:center;text-align:center;padding:110px 20px 80px;overflow:hidden;color:#fbeef7}

@@ -2,12 +2,38 @@
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $ = id => document.getElementById(id);
 
-  /* hero photos slowly dissolve to the next */
+  /* hero photos slowly dissolve to the next: only the first loads up front;
+     each next photo is fetched and decoded a few seconds before its turn */
+  const SIZES = '(max-aspect-ratio: 1/1) 125svh, 100vw';
+  const mk = ([k, ws], first) => {
+    const im = new Image();
+    im.sizes = SIZES; im.decoding = 'async'; im.alt = '';
+    if (first) im.fetchPriority = 'high';
+    im.srcset = ws.map(w => `img/w/${k}-${w}.webp ${w}w`).join(', ');
+    im.src = `img/${k}.jpg`;
+    return im;
+  };
   document.querySelectorAll('.fade').forEach(box => {
-    box.innerHTML = box.dataset.fade.split(',').map((k, i) => `<img src="img/${k}.jpg" alt=""${i ? ' loading="lazy" decoding="async"' : ' fetchpriority="high"'}>`).join('');
-    const imgs = [...box.children]; let i = 0;
-    imgs[0].classList.add('on');
-    if (!RM) setInterval(() => { if (document.hidden) return; imgs[i].classList.remove('on'); i = (i + 1) % imgs.length; imgs[i].classList.add('on'); }, 6500);
+    const list = JSON.parse(box.dataset.fade);
+    const imgs = [mk(list[0], true)];
+    box.appendChild(imgs[0]); imgs[0].classList.add('on');
+    if (RM || list.length < 2) return;
+    let i = 0, visible = true, ready = null;
+    new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(box);
+    const prep = () => {
+      const j = (i + 1) % list.length;
+      if (!imgs[j]) { imgs[j] = mk(list[j]); box.appendChild(imgs[j]); }
+      ready = (imgs[j].decode ? imgs[j].decode() : Promise.resolve()).catch(() => {});
+    };
+    setTimeout(prep, 2500);
+    setInterval(() => {
+      if (!visible || document.hidden || !ready) return;
+      const cur = i; ready.then(() => {
+        imgs[cur].classList.remove('on'); i = (cur + 1) % list.length; imgs[i].classList.add('on');
+        ready = null; setTimeout(prep, 2500);
+      });
+      ready = null;
+    }, 6500);
   });
 
   /* intro words */
