@@ -84,3 +84,18 @@
     strip.addEventListener('scroll', () => { if (!q) q = requestAnimationFrame(sync); }, { passive: true });
     addEventListener('resize', sync); sync();
   }
+
+/* quote band video: loads only near the screen, plays only while visible */
+(() => {
+  const v = document.getElementById('qvid'); if (!v) return;
+  const tall = matchMedia('(max-width: 760px)').matches;
+  if (tall) v.poster = v.dataset.tallposter;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let loaded = false;
+  new IntersectionObserver(([e]) => {
+    if (e.isIntersecting) {
+      if (!loaded) { loaded = true; v.src = tall ? v.dataset.tall : v.dataset.wide; }
+      if (!still) { const p = v.play(); if (p) p.catch(() => {}); }
+    } else if (loaded) v.pause();
+  }, { rootMargin: '300px 0px' }).observe(v);
+})();
