@@ -13,7 +13,7 @@
   dr?.querySelector('.x')?.addEventListener('click', () => dr.classList.remove('open'));
 
   /* hero words */
-  $$('.hero h1').forEach(h => { h.innerHTML = h.textContent.trim().split(/\s+/).map((w, i) => `<span style="--w:${i}">${w}</span>`).join(' '); });
+  $$('.hero h1').forEach(h => { h.textContent.trim().split(/\s+/).forEach((w, i, a) => { const s = document.createElement('span'); s.style.setProperty('--w', i); s.textContent = w; if (!i) h.textContent = ''; h.append(s); if (i < a.length - 1) h.append(' '); }); });
 
   /* reveal on scroll */
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });

@@ -39,7 +39,7 @@
 
   /* intro words */
   const W = $('lw');
-  W.innerHTML = W.textContent.trim().split(/\s+/).map(w => `<span>${w}</span>`).join(' ');
+  W.textContent.trim().split(/\s+/).forEach((w, i, a) => { const s = document.createElement('span'); s.textContent = w; if (!i) W.textContent = ''; W.append(s); if (i < a.length - 1) W.append(' '); });
   const words = [...W.children];
 
   /* scroll-linked motion */
